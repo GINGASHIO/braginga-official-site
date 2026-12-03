@@ -163,7 +163,14 @@ if (publicProductGrid) {
     const category = filters.querySelector('[data-catalog-category]');
     const useCaseButtons = [...filters.querySelectorAll('[data-catalog-use-case]')];
     const sceneLinks = [...document.querySelectorAll('[data-catalog-scene]')];
-    const activeScene = filters.querySelector('[data-catalog-active-scene]');
+    const sportGroup = filters.querySelector('[data-catalog-sports]');
+    const sportButtons = [...sportGroup.querySelectorAll('[data-catalog-sport]')];
+    const heading = filters.querySelector('[data-catalog-heading]');
+    const panel = filters.querySelector('[data-catalog-panel]');
+    const querySummary = filters.querySelector('[data-catalog-query-summary]');
+    const mobile = window.matchMedia('(max-width: 640px)');
+    panel.open = !mobile.matches;
+    mobile.addEventListener('change', event => { panel.open = !event.matches; });
     const count = filters.querySelector('[data-catalog-count]');
     const empty = document.querySelector('[data-catalog-empty]');
     const useCaseScenes = { 'スポーツ': 'sports', '飲食店': 'restaurant' };
@@ -171,6 +178,7 @@ if (publicProductGrid) {
     const normalize = value => String(value).normalize('NFKC').toLocaleLowerCase('ja-JP').trim();
     const products = [...publicProductGrid.querySelectorAll('.public-product-card')].map(card => ({
       card,
+      detailLinks: [...card.querySelectorAll('.product-name-link, .product-photo-link')],
       category: card.dataset.category || '',
       scenes: (card.dataset.scenes || '').split(/\s+/).filter(Boolean),
       searchText: normalize(`${card.textContent} ${card.dataset.category || ''} ${card.dataset.searchAliases || ''}`),
@@ -191,7 +199,7 @@ if (publicProductGrid) {
       use: params.get('use') || '',
       scene: params.get('scene') || '',
     });
-    const filterProducts = () => {
+    const filterProducts = (pushHistory = false) => {
       const query = normalize(search.value);
       const terms = query.split(/\s+/).filter(Boolean);
       const sportsSubscene = Object.hasOwn(sportsScenes, selectedScene);
@@ -205,10 +213,15 @@ if (publicProductGrid) {
         else if (active) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
-      if (activeScene) {
-        activeScene.textContent = selectedScene ? `利用シーン：${sceneLabels[selectedScene]}` : '';
-        activeScene.hidden = !selectedScene;
-      }
+      const sports = selectedUseCase === 'スポーツ';
+      sportGroup.hidden = !sports;
+      sportButtons.forEach(button => {
+        button.setAttribute('aria-pressed', String(sports && button.dataset.catalogSport === selectedScene));
+      });
+      const scope = sceneLabels[selectedScene] || selectedUseCase;
+      heading.textContent = sportsSubscene ? `${scope}グッズ` : scope ? `${scope}の商品` : 'すべての商品';
+      querySummary.textContent = [category.value, search.value.trim()].filter(Boolean).join(' ／ ');
+      querySummary.hidden = !querySummary.textContent;
       let visible = 0;
       products.forEach(product => {
         const matches = matchesScope(product) && (!category.value || product.category === category.value) && terms.every(term => product.searchText.includes(term));
@@ -221,17 +234,21 @@ if (publicProductGrid) {
       const url = new URL(location.href);
       Object.entries(state).forEach(([key, value]) => value ? url.searchParams.set(key, value) : url.searchParams.delete(key));
       url.searchParams.delete('restore');
-      history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+      if (products.some(product => product.card.hidden && url.hash === `#${product.card.id}`)) url.hash = 'lineup';
+      if (url.href !== location.href) {
+        if (pushHistory) history.pushState(null, '', url);
+        else history.replaceState(history.state, '', url);
+      }
       products.forEach(product => {
-        const link = product.card.querySelector('.product-name-link');
-        if (!link) return;
-        const detail = new URL(link.href);
-        detail.searchParams.set('return', `${url.pathname}${url.search}#${product.card.id}`);
-        link.href = detail.href;
+        product.detailLinks.forEach(link => {
+          const detail = new URL(link.href);
+          detail.searchParams.set('return', `${url.pathname}${url.search}#${product.card.id}`);
+          link.href = detail.href;
+        });
       });
       document.dispatchEvent(new CustomEvent('braginga:catalog-filter-change'));
     };
-    const applyState = state => {
+    const applyState = (state, pushHistory = false) => {
       selectedUseCase = Object.hasOwn(useCaseScenes, state.use) ? state.use : '';
       selectedScene = Object.hasOwn(sceneLabels, state.scene) ? state.scene : '';
       if (Object.hasOwn(sportsScenes, selectedScene)) selectedUseCase = 'スポーツ';
@@ -239,24 +256,30 @@ if (publicProductGrid) {
       if (selectedScene === 'sports') { selectedUseCase = 'スポーツ'; selectedScene = ''; }
       search.value = typeof state.q === 'string' ? state.q.slice(0, 120) : '';
       syncCategories(typeof state.category === 'string' ? state.category : '');
-      filterProducts();
+      filterProducts(pushHistory);
     };
     useCaseButtons.forEach(button => button.addEventListener('click', () => {
       selectedUseCase = button.dataset.catalogUseCase;
       selectedScene = '';
       syncCategories();
-      filterProducts();
+      filterProducts(true);
+    }));
+    sportButtons.forEach(button => button.addEventListener('click', () => {
+      selectedScene = button.dataset.catalogSport;
+      syncCategories();
+      filterProducts(true);
     }));
     sceneLinks.forEach(link => link.addEventListener('click', event => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      applyState({ q: search.value, category: category.value, use: link.dataset.catalogSceneUseCase || '', scene: selectedScene === link.dataset.catalogScene ? '' : link.dataset.catalogScene });
+      applyState({ q: search.value, category: category.value, use: link.dataset.catalogSceneUseCase || '', scene: selectedScene === link.dataset.catalogScene ? '' : link.dataset.catalogScene }, true);
     }));
-    search.addEventListener('input', filterProducts);
-    category.addEventListener('change', filterProducts);
+    search.addEventListener('input', () => filterProducts());
+    category.addEventListener('change', () => filterProducts(true));
     document.querySelectorAll('[data-catalog-reset]').forEach(button => button.addEventListener('click', () => {
-      applyState({});
-      search.focus({ preventScroll: true });
+      applyState({}, true);
+      if (panel.open) search.focus();
+      else panel.querySelector('summary').focus();
     }));
     applyState(readState(new URLSearchParams(location.search)));
     window.addEventListener('popstate', () => applyState(readState(new URLSearchParams(location.search))));

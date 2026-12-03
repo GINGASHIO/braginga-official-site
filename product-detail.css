@@ -462,3 +462,6 @@ body:has(.detail-gallery-dialog[open]) {
 .consultation-mail-preview p { margin-block: 10px; font-size: 13px; }
 .consultation-mail-preview pre { max-width: 100%; margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; line-height: 1.8; }
 .consultation-mail-preview a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.public-product-media .product-photo-link { position: absolute; inset: 0; }
+.public-product-media .product-photo-link + figcaption { pointer-events: none; }

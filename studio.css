@@ -172,12 +172,70 @@ body[data-page=products] .product-image-slot figcaption{background:#fffdf7e8;col
 body[data-page=products] .product-conditions-note{font-size:12px;line-height:1.7;color:#735025;margin:-8px 0 18px;padding:10px 12px;background:#fbf2e6}
 
 /* Catalog scene filters */
-.catalog-filter .catalog-active-scene {
-  flex: 1 1 100%;
-  margin: 0;
-  font-size: 13px;
+body[data-page=products] #lineup { padding-top: clamp(12px, 2vw, 24px); scroll-margin-top: 0; }
+.catalog-filter {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+.catalog-result-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.catalog-result-heading h2 { margin: 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.4; }
+.catalog-result-heading [role=status] { flex: none; min-width: 0; margin: 0; color: #4a5049; }
+.catalog-search-panel { min-inline-size: 0; border-top: 1px solid #d5d4cf; }
+.catalog-search-panel summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 46px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
   font-weight: 700;
-  color: #414b3a;
+}
+.catalog-search-panel summary::-webkit-details-marker { display: none; }
+.catalog-search-panel summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  margin: 0 5px 4px auto;
+  transform: rotate(45deg);
+}
+.catalog-search-panel[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.catalog-query-summary {
+  flex: 1 1 5em;
+  min-width: 0;
+  color: #4a5049;
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.catalog-search-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 8px 0 4px; }
+.catalog-filter .catalog-sports-filter .catalog-tag-options { gap: 4px; }
+.catalog-empty p { margin-top: 0; }
+.catalog-empty button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .catalog-filter { gap: 12px; padding: 14px 14px 2px; margin-bottom: 16px; }
+  .catalog-search-fields { gap: 12px; padding-bottom: 12px; }
 }
 .catalog-filter .catalog-tag-filter {
   flex: 1 1 100%;
@@ -208,6 +266,17 @@ body[data-page=products] .product-conditions-note{font-size:12px;line-height:1.7
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
+}
+.catalog-filter .catalog-sports-filter button { min-height: 44px; }
+@media (max-width: 640px) {
+  .catalog-filter .catalog-sports-filter button { flex: 1 1 auto; padding-inline: 6px; font-size: 13px; }
+}
+@media (min-width: 860px) {
+  .catalog-filter { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .catalog-result-heading { justify-content: start; gap: 16px; }
+  .catalog-search-panel { grid-column: 1 / -1; }
+  .catalog-filter .catalog-sports-filter { justify-self: end; }
+  .catalog-filter .catalog-sports-filter button { padding-inline: 16px; }
 }
 .catalog-filter .catalog-tag-options button[aria-pressed="true"] {
   border-color: #22281f;

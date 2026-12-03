@@ -50,6 +50,7 @@ def render_cards(items, heading):
         price_unit = '' if ask or individual else f'<small>税抜 / 1{unit}</small>'
         no = item['no']
         name = escape(item['name'])
+        detail_url = f'../products/item-{no:02}.html'
         image = item.get('image')
         caption = escape(item.get('imageCaption', '制作例'))
         if image:
@@ -58,7 +59,12 @@ def render_cards(items, heading):
             if parts.scheme or parts.netloc or not image.startswith('assets/images/') or '..' in path.parts:
                 raise ValueError('Use a local image under assets/images')
             if not (ROOT / path).is_file(): raise ValueError(f'Missing product image for No.{no}')
-            media = f'<img src="../{escape(image, quote=True)}" alt="{name}の{caption}" loading="lazy" decoding="async" width="{item.get("imageWidth", 800)}" height="{item.get("imageHeight", 600)}"><figcaption>{caption}</figcaption>'
+            media = (
+                f'<a class="product-photo-link" href="{detail_url}" tabindex="-1" aria-label="{name}の商品詳細">'
+                f'<img src="../{escape(image, quote=True)}" alt="{name}の{caption}" loading="lazy" decoding="async" '
+                f'width="{item.get("imageWidth", 800)}" height="{item.get("imageHeight", 600)}"></a>'
+                f'<figcaption>{caption}</figcaption>'
+            )
         else:
             media = '<span class="product-image-label">商品写真 掲載予定</span>'
         actions = []
@@ -71,7 +77,7 @@ def render_cards(items, heading):
           <figure class="public-product-media product-image-slot{' is-empty' if not image else ''}" aria-label="{name}の写真">{media}</figure>
           <div class="public-product-body">
             <div class="public-product-index">{escape(item['category'])}</div>
-            <{heading}><a class="product-name-link" href="../products/item-{no:02}.html" aria-label="{name}の商品詳細">{name} <span aria-hidden="true">↗</span></a></{heading}>
+            <{heading}><a class="product-name-link" href="{detail_url}" aria-label="{name}の商品詳細">{name} <span aria-hidden="true">↗</span></a></{heading}>
             <p class="public-product-price"><span>{price_label} {price_unit}</span><strong>{price}</strong></p>
             <dl class="public-product-specs">
               <div><dt>サイズ</dt><dd>{escape(item['size'] or '個別確認')}</dd></div>
